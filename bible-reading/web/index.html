@@ -82,6 +82,7 @@
     border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer;
   }
   .big.done { background: var(--done-bg); color: var(--done); border: 2px solid var(--done); }
+  .big.done[disabled] { opacity: 1; cursor: default; }
   .hint { font-size: 14px; color: var(--muted); text-align: center; margin-top: 6px; }
   .bar { height: 10px; background: var(--bar); border-radius: 99px; overflow: hidden; margin: 6px 0 4px; }
   .bar > i { display: block; height: 100%; background: var(--done); border-radius: 99px; }
@@ -488,6 +489,12 @@
       '<button class="readbtn" style="' + sm + '" data-act="yp-rebase">내일부터 계속</button></div>';
   }
   var ypEdit = false;
+  // 오늘 읽기 완료를 누른 뒤에는 자정까지 잠금 (스쳐 눌러 풀리지 않게 — 2026-11-30 빙빙님). 지난 날은 기록 탭에서 고칠 수 있음
+  function lockAttr(done, d) { return done && d === state.today ? ' disabled' : ''; }
+  function lockedToday(b) {
+    if (b.dataset.done === '0' && b.dataset.date === state.today) { toast('✅ 오늘은 완료됐어요 · 내일부터 기록 탭에서 고칠 수 있어요'); return true; }
+    return false;
+  }
   function ypCardHtml(t) {
     var y = YP.get(); if (!y) return '';
     var all = YP.days(), st = YP.start(), end = YP.end(), n = all.length, dc = YP.doneCount();
@@ -500,7 +507,7 @@
       var yd = YP.isDone(d);
       h += '<div class="portion">' + Core.portionLabel(YP.portion(d)) + '</div>' +
         '<button class="readbtn" data-act="read" data-date="y:' + d + '">' + esc(ro(textName())) + ' 읽기 · 듣기</button>' +
-        (d <= t ? '<button class="big' + (yd ? ' done' : '') + '" data-act="y-mark" data-date="' + d + '" data-done="' + (yd ? 0 : 1) + '">' + (yd ? '✅ 읽기 완료됨' : '읽기 완료') + '</button>' : '');
+        (d <= t ? '<button class="big' + (yd ? ' done' : '') + '" data-act="y-mark" data-date="' + d + '" data-done="' + (yd ? 0 : 1) + '"' + lockAttr(yd, d) + '>' + (yd ? '✅ 읽기 완료됨' : '읽기 완료') + '</button>' : '');
     } else if (dc >= n) h += '<div class="portion">🎉 다 읽었어요</div>';
     h += '<div class="small" style="margin-top:8px">' + dc + ' / ' + n + '일 · ' + dateLabel(end) + ' 요한계시록까지 · 하루 ' + YP.per() + '장' +
       ' <button class="linkbtn" data-act="yp-edit">' + (ypEdit ? '닫기' : '✏️ 장 수') + '</button></div>';
@@ -528,7 +535,7 @@
         '<div class="portion"><button class="portionlink" data-act="read" data-date="' + t + '">' + Core.portionLabel(p) + '</button></div>' +
         gaeButtons(Core.chaptersOf(p)[0].gae, '개역개정으로 읽기') +
         '<button class="readbtn" data-act="read" data-date="' + t + '">' + esc(ro(textName())) + ' 읽기 · 듣기</button>' +
-        (rd ? '<button class="big' + (done ? ' done' : '') + '" data-act="mark" data-date="' + t + '" data-done="' + (done ? 0 : 1) + '">' +
+        (rd ? '<button class="big' + (done ? ' done' : '') + '" data-act="mark" data-date="' + t + '" data-done="' + (done ? 0 : 1) + '"' + lockAttr(done, t) + '>' +
         (done ? '✅ 읽기 완료됨' : '읽기 완료') + '</button>' : '') + copyBtn(t) +
         (!rd && !inTeam('필사') ? '<div class="small" style="margin-top:8px">참여 팀 없음 · <button class="linkbtn" data-tab="set">설정</button></div>' : '') +
         (rd && done ? '<div class="hint">잘못 눌렀으면 한 번 더 누르면 취소돼요</div>' : '') + '</div>';
@@ -1062,7 +1069,7 @@
     h += '</div><div class="src">' + (MyText.name() ? esc(MyText.name()) + ' · 이 휴대폰에 넣은 내 성경 파일' : '성경전서 개역한글판 (대한성서공회) · 개역개정은 장마다 링크') + '</div>';
     if (yp) {
       var yd = YP.isDone(d.slice(2));
-      if (d.slice(2) <= state.today) h += '<button class="big' + (yd ? ' done' : '') + '" data-act="y-mark" data-date="' + d.slice(2) + '" data-done="' + (yd ? 0 : 1) + '">' + (yd ? '✅ 읽기 완료됨' : '읽기 완료') + '</button>';
+      if (d.slice(2) <= state.today) h += '<button class="big' + (yd ? ' done' : '') + '" data-act="y-mark" data-date="' + d.slice(2) + '" data-done="' + (yd ? 0 : 1) + '"' + lockAttr(yd, d.slice(2)) + '>' + (yd ? '✅ 읽기 완료됨' : '읽기 완료') + '</button>';
     } else if (free) {
       // 앞·뒤 장 (책 경계도 넘어감)
       var prev = fp.ch > 1 ? freeKey(fp.book, fp.ch - 1) : fp.book > 1 ? freeKey(fp.book - 1, Core.BOOKS[fp.book - 2][1]) : '';
@@ -1071,7 +1078,7 @@
         (prev ? '<button class="readbtn" style="margin:0" data-act="free-go" data-r="' + prev + '">‹ 앞 장</button>' : '') +
         (next ? '<button class="readbtn" style="margin:0" data-act="free-go" data-r="' + next + '">다음 장 ›</button>' : '') + '</div>';
     } else if (d <= state.today) {
-      h += '<button class="big' + (done ? ' done' : '') + '" data-act="mark" data-date="' + d + '" data-done="' + (done ? 0 : 1) + '">' +
+      h += '<button class="big' + (done ? ' done' : '') + '" data-act="mark" data-date="' + d + '" data-done="' + (done ? 0 : 1) + '"' + lockAttr(done, d) + '>' +
         (done ? '✅ 읽기 완료됨' : '읽기 완료') + '</button>' + copyBtn(d);
     }
     h += '<div class="hint" style="margin-top:14px"><button class="linkbtn" data-act="close-read">‹ 돌아가기</button></div></div>';
@@ -1716,7 +1723,7 @@
       MyText.off().then(function () { books = {}; Find.res = null; render(); toast('기본(개역한글)으로 바꿈'); });
     }
     else if (act === 'gae-site') { try { localStorage.setItem('bible.gaeSite', b.dataset.s); } catch (e) {} render(); toast('개역개정: ' + (b.dataset.s === 'bskorea' ? '대한성서공회' : 'GOODTV')); }
-    else if (act === 'y-mark') { YP.mark(b.dataset.date, b.dataset.done === '1'); render(); if (b.dataset.done === '1') toast('✅ 읽기 완료 · ' + dateLabel(b.dataset.date)); }
+    else if (act === 'y-mark') { if (lockedToday(b)) return; YP.mark(b.dataset.date, b.dataset.done === '1'); render(); if (b.dataset.done === '1') toast('✅ 읽기 완료 · ' + dateLabel(b.dataset.date)); }
     else if (act === 'yp-start') {
       var ys = document.getElementById('ypstart').value, ybk = +document.getElementById('ypbook').value, ych = +document.getElementById('ypch').value, yper = +document.getElementById('ypper').value;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(ys)) { toast('시작하는 날을 골라 주세요'); return; }
@@ -1786,6 +1793,7 @@
       render();
     }
     else if (act === 'board-team') { boardTeam = b.dataset.team; render(); }
+    else if (act === 'mark' && lockedToday(b)) { return; }
     else if (act === 'mark') {
       run(call('mark', me, b.dataset.date, b.dataset.done === '1'), function () {
         if (b.dataset.done === '1') toast('✅ 읽기 완료 · ' + dateLabel(b.dataset.date));
