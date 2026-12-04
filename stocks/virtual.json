@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-01",
+ "as_of": "2026-12-04",
  "version": "1",
  "rules": {
   "capital": 5000000,
@@ -43,12 +43,12 @@
   "day_pnl": 0.0,
   "day_pnl_pct": 0.0,
   "halted": false,
-  "valued_on": "2026-12-01",
+  "valued_on": "2026-12-04",
   "n_positions": 0,
   "max_positions": 6,
-  "kosdaq_return_pct": -11.19,
+  "kosdaq_return_pct": -13.65,
   "kosdaq_from": "2026-10-14",
-  "kosdaq_to": "2026-12-01"
+  "kosdaq_to": "2026-12-04"
  },
  "curve": [
   {
@@ -225,6 +225,11 @@
    "date": "2026-12-01",
    "equity": 5000000.0,
    "kosdaq_close": 731.72
+  },
+  {
+   "date": "2026-12-04",
+   "equity": 5000000.0,
+   "kosdaq_close": 711.39
   }
  ],
  "positions": [],
