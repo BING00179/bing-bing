@@ -284,5 +284,42 @@ def test_DART_키_알림_단계는_키와_텔레그램_env_를_받고_키가_없
     assert "DART_API_KEY" in env and "TELEGRAM_BOT_TOKEN" in env
     글 = s.get("run") or ""
     assert '-z "$DART_API_KEY"' in 글, "키가 있으면 보내지 않아야 합니다"
-    assert "20261028" in 글 and "20261030" in 글, "알림 기간이 적혀 있어야 합니다"
+    assert '"$DAY" -ge 25' in 글, "매달 25일 이후에 알려야 합니다 (10월 한 번으로 끝나면 11월처럼 또 놓칩니다)"
     assert "notify" in 글 or "send(" in 글
+
+
+# ── 2026-12-06 추가 — 월말을 손으로 지금 돌리기 ──────────────────────
+# 10-30 과 11-30 두 번의 월말이 DART_API_KEY 가 없어 후보를 못 남겼습니다
+# (주석: "DART_API_KEY 가 없습니다"). 그래서 가상 계좌가 36거래일 동안
+# 현금만 들고 있었습니다. 키를 넣은 뒤 다음 월말(12-31)까지 또 기다리지
+# 않도록, Actions 의 Run workflow 에서 후보 뽑기만 지금 돌릴 수 있게 합니다.
+
+def _workflow_inputs() -> dict:
+    문서 = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    on = 문서.get("on") or 문서.get(True) or {}
+    return (on.get("workflow_dispatch") or {}).get("inputs") or {}
+
+
+def test_월말_후보_뽑기를_손으로_지금_돌릴_수_있다():
+    inputs = _workflow_inputs()
+    assert "monthly_now" in inputs, "Run workflow 에 monthly_now 입력이 없습니다"
+    assert inputs["monthly_now"].get("default") is False, "기본값은 꺼짐이어야 합니다"
+    s = _monthly_step()
+    assert "MONTHLY_NOW" in (s.get("env") or {})
+    글 = s.get("run") or ""
+    assert '"$MONTHLY_NOW" = "true"' in 글
+
+
+def test_손으로_돌린_월말은_표시_파일을_쓰지_않고_브리핑도_보내지_않는다():
+    """손으로 돌린 날은 월말이 아닙니다. 표시 파일을 쓰면 진짜 월말이 건너뛰어지고,
+    브리핑을 보내면 한 달에 두 번 갑니다."""
+    글 = _monthly_step().get("run") or ""
+    가드 = 글.index('if [ "$MANUAL" = 0 ]; then', 글.index("value-record"))
+    assert 가드 < 글.index("src.cli monthly-review"), "브리핑이 손 실행 가드 밖에 있습니다"
+    assert 가드 < 글.index('> "$DONE"'), "표시 파일 쓰기가 손 실행 가드 밖에 있습니다"
+
+
+def test_손으로_돌려도_키가_없으면_에러를_남긴다():
+    글 = _monthly_step().get("run") or ""
+    assert 글.index('-z "$DART_API_KEY"') < 글.index("value-fetch")
+    assert "::error::DART_API_KEY" in 글
