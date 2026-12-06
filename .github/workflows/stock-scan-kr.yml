@@ -32,6 +32,10 @@ on:
         description: "장 시간이 아니어도 강제 실행"
         type: boolean
         default: true
+      monthly_now:
+        description: "월말 후보 뽑기를 지금 실행 (DART 키를 넣은 직후 한 번)"
+        type: boolean
+        default: false
 
 concurrency:
   group: stock-scan-kr
@@ -65,9 +69,9 @@ jobs:
         run: pip install -r requirements.txt
 
       # ── DART 키 알림 (2026-10-12) ──
-      # 월말(10-30) 후보 뽑기는 DART_API_KEY 가 Secrets 에 있어야 돕니다. 키가
-      # 비어 있으면 10-28~10-30 에 하루 한 번(14시 전 실행에서) 텔레그램으로 알립니다.
-      # 키를 넣으면 저절로 조용해집니다. 날짜가 지나면 이 단계는 지워도 됩니다.
+      # 월말 후보 뽑기는 DART_API_KEY 가 Secrets 에 있어야 돕니다. 키가 비어 있으면
+      # 매달 25일 이후 14시 전 실행에서 텔레그램으로 알립니다 (2026-12-06: 10월
+      # 한 번만 알리게 해 뒀다가 11월 월말을 또 놓쳤습니다). 키를 넣으면 조용해집니다.
       - name: DART 키 알림
         continue-on-error: true
         working-directory: trading-system
@@ -76,13 +80,13 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          TODAY=$(TZ=Asia/Seoul date +%Y%m%d)
+          DAY=$(TZ=Asia/Seoul date +%-d)
           HOUR=$(TZ=Asia/Seoul date +%H)
-          if [ -z "$DART_API_KEY" ] && [ "$TODAY" -ge 20261028 ] && [ "$TODAY" -le 20261030 ] && [ "$HOUR" -lt 14 ]; then
+          if [ -z "$DART_API_KEY" ] && [ "$DAY" -ge 25 ] && [ "$HOUR" -lt 14 ]; then
             python - <<'PY' || echo "::error::DART 키 알림 전송 실패"
           from src.notify import send
           send("⚠️ DART_API_KEY 가 GitHub Secrets 에 아직 없습니다. "
-               "10월 30일(금) 15:20 전에 넣어야 10월 저평가 후보가 뽑힙니다. "
+               "이 달 마지막 평일 15:20 전에 넣어야 이 달 저평가 후보가 뽑힙니다. "
                "저장소 Settings → Secrets and variables → Actions → New repository secret, "
                "이름 DART_API_KEY, 값은 opendart.fss.or.kr 에서 받은 인증키.")
           PY
@@ -221,16 +225,27 @@ jobs:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MONTHLY_NOW: ${{ inputs.monthly_now }}
         run: |
           HOUR=$(TZ=Asia/Seoul date +%H)
           MIN=$(TZ=Asia/Seoul date +%M)
           MONTH=$(TZ=Asia/Seoul date +%Y-%m)
           DONE="data/monthly_review_${MONTH}.done"
-          if ! { [ "$HOUR" -gt 15 ] || { [ "$HOUR" = "15" ] && [ "$MIN" -ge 20 ]; }; }; then
-            echo "마감 전입니다. (현재 $HOUR:$MIN KST)"; exit 0
+          # 손으로 지금 돌리기 (2026-12-06). 10-30·11-30 두 번의 월말이 키가 없어
+          # 후보를 못 남겼습니다. 키를 넣은 뒤 다음 월말까지 또 기다리지 않도록,
+          # Run workflow 에서 monthly_now 를 켜면 날짜·시각 조건을 건너뜁니다.
+          # 손으로 돌린 날은 월말이 아니므로 표시 파일을 쓰지 않고 브리핑도 안 보냅니다.
+          MANUAL=0
+          if [ "$MONTHLY_NOW" = "true" ]; then MANUAL=1; fi
+          if [ "$MANUAL" = 0 ]; then
+            if ! { [ "$HOUR" -gt 15 ] || { [ "$HOUR" = "15" ] && [ "$MIN" -ge 20 ]; }; }; then
+              echo "마감 전입니다. (현재 $HOUR:$MIN KST)"; exit 0
+            fi
+            if ! python -m src.cli month-end-check; then exit 0; fi
+            if [ -f "$DONE" ]; then echo "이 달 월말 단계는 이미 끝났습니다: $DONE"; exit 0; fi
+          else
+            echo "손으로 지금 실행 — 날짜·시각 조건을 건너뜁니다 (표시 파일·브리핑 없음)"
           fi
-          if ! python -m src.cli month-end-check; then exit 0; fi
-          if [ -f "$DONE" ]; then echo "이 달 월말 단계는 이미 끝났습니다: $DONE"; exit 0; fi
           if [ -z "$DART_API_KEY" ]; then
             echo "::error::DART_API_KEY 가 없습니다 — Settings > Secrets > Actions 에 넣어야 월말 후보를 뽑습니다"; exit 0
           fi
@@ -243,9 +258,11 @@ jobs:
           python -m src.cli value-record --market KOSDAQ --top 10 \
               --candidates-out data/value_candidates.csv \
             || { echo "::error::저평가 후보 기록에 실패했습니다 — 다음 실행에서 다시 시도합니다"; ok=0; }
-          python -m src.cli monthly-review --days 120 --telegram \
-            || echo "::error::월말 브리핑에 실패했습니다"
-          if [ "$ok" = 1 ]; then echo "$(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')" > "$DONE"; fi
+          if [ "$MANUAL" = 0 ]; then
+            python -m src.cli monthly-review --days 120 --telegram \
+              || echo "::error::월말 브리핑에 실패했습니다"
+            if [ "$ok" = 1 ]; then echo "$(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')" > "$DONE"; fi
+          fi
 
       # ── 가상 계좌 (자동매매 1단계, 돈 0원) ──
       # 어제 주문을 오늘 시가로 체결하고, 오늘 종가로 내일 주문을 냅니다.
