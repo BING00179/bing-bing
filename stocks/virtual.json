@@ -1,0 +1,238 @@
+{
+ "as_of": "2026-12-04",
+ "version": "1",
+ "rules": {
+  "capital": 5000000,
+  "max_positions": 6,
+  "position_cap_pct": 15.0,
+  "cash_reserve": 500000,
+  "buy_tranches_pct": [
+   30,
+   30,
+   40
+  ],
+  "tranche2_trigger_pct": 5.0,
+  "tranche3_trigger_pct": -10.0,
+  "sell_tranches": [
+   [
+    10.0,
+    30
+   ],
+   [
+    20.0,
+    40
+   ],
+   [
+    35.0,
+    30
+   ]
+  ],
+  "invalid_pct": -20.0,
+  "daily_loss_halt_pct": -3.0,
+  "slippage_pct": 0.15,
+  "fee_buy_pct": 0.0137,
+  "fee_sell_pct": 0.014,
+  "tax_pct": 0.1998
+ },
+ "summary": {
+  "capital": 5000000,
+  "equity": 5000000.0,
+  "cash": 5000000.0,
+  "positions_value": 0.0,
+  "total_return_pct": 0.0,
+  "day_pnl": 0.0,
+  "day_pnl_pct": 0.0,
+  "halted": false,
+  "valued_on": "2026-12-04",
+  "n_positions": 0,
+  "max_positions": 6,
+  "kosdaq_return_pct": -13.65,
+  "kosdaq_from": "2026-10-14",
+  "kosdaq_to": "2026-12-04"
+ },
+ "curve": [
+  {
+   "date": "2026-10-14",
+   "equity": 5000000.0,
+   "kosdaq_close": 823.88
+  },
+  {
+   "date": "2026-10-15",
+   "equity": 5000000.0,
+   "kosdaq_close": 760.82
+  },
+  {
+   "date": "2026-10-16",
+   "equity": 5000000.0,
+   "kosdaq_close": 794.78
+  },
+  {
+   "date": "2026-10-19",
+   "equity": 5000000.0,
+   "kosdaq_close": 808.89
+  },
+  {
+   "date": "2026-10-20",
+   "equity": 5000000.0,
+   "kosdaq_close": 781.97
+  },
+  {
+   "date": "2026-10-21",
+   "equity": 5000000.0,
+   "kosdaq_close": 792.76
+  },
+  {
+   "date": "2026-10-22",
+   "equity": 5000000.0,
+   "kosdaq_close": 764.1
+  },
+  {
+   "date": "2026-10-23",
+   "equity": 5000000.0,
+   "kosdaq_close": 751.69
+  },
+  {
+   "date": "2026-10-26",
+   "equity": 5000000.0,
+   "kosdaq_close": 727.21
+  },
+  {
+   "date": "2026-10-27",
+   "equity": 5000000.0,
+   "kosdaq_close": 743.83
+  },
+  {
+   "date": "2026-10-28",
+   "equity": 5000000.0,
+   "kosdaq_close": 771.28
+  },
+  {
+   "date": "2026-10-29",
+   "equity": 5000000.0,
+   "kosdaq_close": 753.23
+  },
+  {
+   "date": "2026-10-30",
+   "equity": 5000000.0,
+   "kosdaq_close": 724.38
+  },
+  {
+   "date": "2026-11-02",
+   "equity": 5000000.0,
+   "kosdaq_close": 734.36
+  },
+  {
+   "date": "2026-11-03",
+   "equity": 5000000.0,
+   "kosdaq_close": 704.39
+  },
+  {
+   "date": "2026-11-04",
+   "equity": 5000000.0,
+   "kosdaq_close": 714.95
+  },
+  {
+   "date": "2026-11-05",
+   "equity": 5000000.0,
+   "kosdaq_close": 678.41
+  },
+  {
+   "date": "2026-11-06",
+   "equity": 5000000.0,
+   "kosdaq_close": 644.27
+  },
+  {
+   "date": "2026-11-09",
+   "equity": 5000000.0,
+   "kosdaq_close": 638.97
+  },
+  {
+   "date": "2026-11-10",
+   "equity": 5000000.0,
+   "kosdaq_close": 663.83
+  },
+  {
+   "date": "2026-11-11",
+   "equity": 5000000.0,
+   "kosdaq_close": 705.1
+  },
+  {
+   "date": "2026-11-12",
+   "equity": 5000000.0,
+   "kosdaq_close": 688.45
+  },
+  {
+   "date": "2026-11-13",
+   "equity": 5000000.0,
+   "kosdaq_close": 699.66
+  },
+  {
+   "date": "2026-11-16",
+   "equity": 5000000.0,
+   "kosdaq_close": 665.65
+  },
+  {
+   "date": "2026-11-17",
+   "equity": 5000000.0,
+   "kosdaq_close": 649.9
+  },
+  {
+   "date": "2026-11-18",
+   "equity": 5000000.0,
+   "kosdaq_close": 662.5
+  },
+  {
+   "date": "2026-11-19",
+   "equity": 5000000.0,
+   "kosdaq_close": 666.14
+  },
+  {
+   "date": "2026-11-20",
+   "equity": 5000000.0,
+   "kosdaq_close": 647.41
+  },
+  {
+   "date": "2026-11-23",
+   "equity": 5000000.0,
+   "kosdaq_close": 643.09
+  },
+  {
+   "date": "2026-11-24",
+   "equity": 5000000.0,
+   "kosdaq_close": 665.88
+  },
+  {
+   "date": "2026-11-25",
+   "equity": 5000000.0,
+   "kosdaq_close": 650.64
+  },
+  {
+   "date": "2026-11-26",
+   "equity": 5000000.0,
+   "kosdaq_close": 655.03
+  },
+  {
+   "date": "2026-11-27",
+   "equity": 5000000.0,
+   "kosdaq_close": 708.33
+  },
+  {
+   "date": "2026-11-30",
+   "equity": 5000000.0,
+   "kosdaq_close": 735.06
+  },
+  {
+   "date": "2026-12-01",
+   "equity": 5000000.0,
+   "kosdaq_close": 731.72
+  },
+  {
+   "date": "2026-12-04",
+   "equity": 5000000.0,
+   "kosdaq_close": 711.39
+  }
+ ],
+ "positions": [],
+ "log": [],
+ "trades": []
+}
