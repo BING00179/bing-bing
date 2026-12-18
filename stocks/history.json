@@ -1280,21 +1280,21 @@
   "count": 0
  },
  {
-  "when": "2026-12-18 12:53 KST",
+  "when": "2026-12-18 15:08 KST",
   "date": "2026-12-18",
   "market": {
    "index_name": "코스피",
-   "close": 5153.66,
-   "sma_slow": 6496.33,
+   "close": 5165.93,
+   "sma_slow": 6490.63,
    "above_sma_slow": false,
-   "rsi": 47.8,
-   "drawdown_pct": 43.46,
-   "volatility_pct": 58.93,
+   "rsi": 48.2,
+   "drawdown_pct": 43.32,
+   "volatility_pct": 55.51,
    "verdict": "위험",
    "reasons": [
     "지수가 200일선 아래",
-    "고점대비 -43.5%",
-    "변동성 58.9%"
+    "고점대비 -43.3%",
+    "변동성 55.5%"
    ],
    "tradable": false
   },
