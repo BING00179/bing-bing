@@ -1,26 +1,5 @@
 [
  {
-  "when": "2026-09-11 15:02 KST",
-  "date": "2026-09-11",
-  "market": {
-   "index_name": "코스피",
-   "close": 6860.62,
-   "sma_slow": 6135.42,
-   "above_sma_slow": true,
-   "rsi": 51.0,
-   "drawdown_pct": 24.73,
-   "volatility_pct": 43.5,
-   "verdict": "위험",
-   "reasons": [
-    "고점대비 -24.7%",
-    "변동성 43.5%"
-   ],
-   "tradable": false
-  },
-  "signals": [],
-  "count": 0
- },
- {
   "when": "2026-09-14 15:02 KST",
   "date": "2026-09-14",
   "market": {
@@ -1294,6 +1273,28 @@
    "reasons": [
     "지수가 200일선 아래",
     "고점대비 -43.3%",
+    "변동성 55.5%"
+   ],
+   "tradable": false
+  },
+  "signals": [],
+  "count": 0
+ },
+ {
+  "when": "2026-12-21 12:54 KST",
+  "date": "2026-12-21",
+  "market": {
+   "index_name": "코스피",
+   "close": 5150.48,
+   "sma_slow": 6490.55,
+   "above_sma_slow": false,
+   "rsi": 47.7,
+   "drawdown_pct": 43.49,
+   "volatility_pct": 55.52,
+   "verdict": "위험",
+   "reasons": [
+    "지수가 200일선 아래",
+    "고점대비 -43.5%",
     "변동성 55.5%"
    ],
    "tradable": false
