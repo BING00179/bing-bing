@@ -46,7 +46,7 @@
   "valued_on": "2026-12-23",
   "n_positions": 0,
   "max_positions": 6,
-  "kosdaq_return_pct": -10.51,
+  "kosdaq_return_pct": -10.12,
   "kosdaq_from": "2026-10-14",
   "kosdaq_to": "2026-12-23"
  },
@@ -289,7 +289,7 @@
   {
    "date": "2026-12-23",
    "equity": 5000000.0,
-   "kosdaq_close": 737.25
+   "kosdaq_close": 740.53
   }
  ],
  "positions": [],
